@@ -1,0 +1,170 @@
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+
+      @if (authStatus() === 'checking') {
+        <div class="d-flex align-items-center">
+          <div class="spinner-border text-primary me-2"></div>
+          Loading...
+        </div>
+      }
+      @else if (user() === null) {
+        <div class="card shadow">
+          <div class="card-body">
+            <h1 class="card-title mb-4">Mini CRM</h1>
+            <form #loginForm="ngForm">
+              <div class="mb-3">
+                <label for="loginEmail" class="form-label">Email</label>
+                <input type="text" id="loginEmail" name="loginEmail" class="form-control" [(ngModel)]="loginEmail" #loginEmailField="ngModel"
+                  required email pattern=".+@.+[.].+" [class.is-invalid]="loginEmailField.invalid && loginEmailField.touched">
+                <div class="invalid-feedback">Please enter a valid email!</div>
+              </div>
+              <div class="mb-3">
+                <label for="loginPassword" class="form-label">Password</label>
+                <input type="password" id="loginPassword" name="loginPassword" class="form-control" [(ngModel)]="loginPassword" #loginPasswordField="ngModel"
+                  required minlength="6" [class.is-invalid]="loginPasswordField.invalid && loginPasswordField.touched">
+                <div class="invalid-feedback">Password must be at least 6 characters long!</div>
+              </div>
+              <button type="submit" class="btn btn-primary me-2" [disabled]="authStatus() === 'working'" (click)="login(loginForm)">Login</button>
+              <button type="button" class="btn btn-secondary" [disabled]="authStatus() === 'working'" (click)="register(loginForm)">Register</button>
+            </form>
+          </div>
+        </div>
+
+        @if (authStatus() === 'working') {
+          <div class="alert alert-info mt-3">Please wait...</div>
+        }
+        @else if (authStatus() === 'error') {
+          <div class="alert alert-danger mt-3">{{ authError() }}</div>
+        }
+      }
+      @else {
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span>Logged in as <b>{{ user()?.email }}</b></span>
+          <button type="button" class="btn btn-danger btn-sm" (click)="logout()">Logout</button>
+        </div>
+
+        <div class="card shadow">
+          <div class="card-body">
+            <h1 class="card-title mb-4">Mini CRM</h1>
+            <form #companyForm="ngForm">
+              <div class="mb-3">
+                <label for="name" class="form-label">Company name *</label>
+                <input type="text" id="name" name="name" class="form-control" [(ngModel)]="name" #nameField="ngModel"
+                  required minlength="2" maxlength="30" [class.is-invalid]="nameField.invalid && nameField.touched">
+                <div class="invalid-feedback">Company name is required and must be 2-30 characters long!</div>
+              </div>
+              <div class="mb-3">
+                <label for="code" class="form-label">Company code</label>
+                <input type="text" id="code" name="code" class="form-control" [(ngModel)]="code" #codeField="ngModel"
+                  pattern="[0-9]+" [class.is-invalid]="codeField.invalid && codeField.touched">
+                <div class="invalid-feedback">Company code can only have numbers!</div>
+              </div>
+              <div class="mb-3">
+                <label for="vat" class="form-label">VAT code</label>
+                <input type="text" id="vat" name="vat" class="form-control" placeholder="LT123456789" [(ngModel)]="vat" #vatField="ngModel"
+                  pattern="(LT)?[0-9]+" [class.is-invalid]="vatField.invalid && vatField.touched">
+                <div class="invalid-feedback">VAT code must be numbers or LT and numbers!</div>
+              </div>
+              <div class="mb-3">
+                <label for="address" class="form-label">Address</label>
+                <input type="text" id="address" name="address" class="form-control" [(ngModel)]="address">
+              </div>
+              <div class="mb-3">
+                <label for="email" class="form-label">Email *</label>
+                <input type="text" id="email" name="email" class="form-control" placeholder="info@company.lt" [(ngModel)]="email" #emailField="ngModel"
+                  required email pattern=".+@.+[.].+" [class.is-invalid]="emailField.invalid && emailField.touched">
+                <div class="invalid-feedback">Please enter a valid email!</div>
+              </div>
+              <div class="mb-3">
+                <label for="phone" class="form-label">Phone</label>
+                <input type="text" id="phone" name="phone" class="form-control" placeholder="+37065312345" [(ngModel)]="phone" #phoneField="ngModel"
+                  pattern="[+][0-9]{9,11}" [class.is-invalid]="phoneField.invalid && phoneField.touched">
+                <div class="invalid-feedback">Phone must look like +37065312345 (10-12 characters)!</div>
+              </div>
+
+              <h5>Contacts</h5>
+              @for (contact of contacts; track $index) {
+                <div class="card mb-3">
+                  <div class="card-body">
+                    <div class="mb-3">
+                      <label for="firstName{{ $index }}" class="form-label">First name</label>
+                      <input type="text" id="firstName{{ $index }}" name="firstName{{ $index }}" class="form-control" [(ngModel)]="contact.firstName">
+                    </div>
+                    <div class="mb-3">
+                      <label for="lastName{{ $index }}" class="form-label">Last name</label>
+                      <input type="text" id="lastName{{ $index }}" name="lastName{{ $index }}" class="form-control" [(ngModel)]="contact.lastName">
+                    </div>
+                    <div class="mb-3">
+                      <label for="position{{ $index }}" class="form-label">Position</label>
+                      <input type="text" id="position{{ $index }}" name="position{{ $index }}" class="form-control" [(ngModel)]="contact.position">
+                    </div>
+                    <div class="mb-3">
+                      <label for="contactPhone{{ $index }}" class="form-label">Phone number</label>
+                      <input type="text" id="contactPhone{{ $index }}" name="contactPhone{{ $index }}" class="form-control" placeholder="+37065312345" [(ngModel)]="contact.phone" #contactPhoneField="ngModel"
+                        pattern="[+][0-9]{9,11}" [class.is-invalid]="contactPhoneField.invalid && contactPhoneField.touched">
+                      <div class="invalid-feedback">Phone must look like +37065312345 (10-12 characters)!</div>
+                    </div>
+                    <button type="button" class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2" (click)="deleteContact($index)">&times;</button>
+                  </div>
+                </div>
+              }
+              <button type="button" class="btn btn-secondary me-2" (click)="addContact()">Add a contact</button>
+              <button type="submit" class="btn btn-primary" [disabled]="saveStatus() === 'saving'" (click)="saveCompany(companyForm)">Save</button>
+            </form>
+          </div>
+        </div>
+
+        @if (saveStatus() === 'saving') {
+          <div class="alert alert-info mt-3">Saving...</div>
+        }
+        @else if (saveStatus() === 'ok') {
+          <div class="alert alert-success mt-3">Company saved!</div>
+        }
+        @else if (saveStatus() === 'invalid') {
+          <div class="alert alert-danger mt-3">Please fix the red fields!</div>
+        }
+        @else if (saveStatus() === 'error') {
+          <div class="alert alert-danger mt-3">Company was not saved: {{ saveError() }}</div>
+        }
+
+        <h2 class="mt-5">Companies</h2>
+        @if (loadStatus() === 'loading') {
+          <div class="d-flex align-items-center mt-3">
+            <div class="spinner-border text-primary me-2"></div>
+            Loading companies...
+          </div>
+        }
+        @else if (loadStatus() === 'error') {
+          <div class="alert alert-danger mt-3">Companies were not loaded: {{ loadError() }}</div>
+          <button type="button" class="btn btn-primary" (click)="loadCompanies()">Try again</button>
+        }
+        @else {
+          @for (company of companies(); track $index) {
+            <div class="card mt-3">
+              <div class="card-body">
+                <h5 class="card-title">{{ company.name }}</h5>
+                <p class="card-text mb-1">Company code: {{ company.code || '-' }}</p>
+                <p class="card-text mb-1">VAT code: {{ company.vat || '-' }}</p>
+                <p class="card-text mb-1">Address: {{ company.address || '-' }}</p>
+                <p class="card-text mb-1">Email: {{ company.email }}</p>
+                <p class="card-text mb-1">Phone: {{ company.phone || '-' }}</p>
+                @for (contact of company.contacts; track $index) {
+                  <div class="border-top mt-2 pt-2">
+                    <b>{{ contact.firstName }} {{ contact.lastName }}</b>
+                    <p class="card-text mb-0">Position: {{ contact.position || '-' }}</p>
+                    <p class="card-text mb-0">Phone: {{ contact.phone || '-' }}</p>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+          @empty {
+            <p class="mt-3">No companies yet.</p>
+          }
+        }
+      }
+
+    </div>
+  </div>
+</div>
